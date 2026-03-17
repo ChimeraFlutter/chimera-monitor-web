@@ -6,8 +6,15 @@ let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 export function connectWebSocket() {
   if (ws && ws.readyState === WebSocket.OPEN) return;
 
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const wsUrl = `${protocol}//${window.location.host}/ws`;
+  // 开发模式：连接到 Go 后端 32230 端口
+  // 生产模式：连接到当前页面的 host
+  let wsUrl: string;
+  if (process.env.NODE_ENV === 'development') {
+    wsUrl = 'ws://localhost:32230/ws';
+  } else {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    wsUrl = `${protocol}//${window.location.host}/ws`;
+  }
 
   ws = new WebSocket(wsUrl);
 
